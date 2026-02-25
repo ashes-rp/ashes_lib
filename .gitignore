@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+*.log
+config.lua
+config.*.lua
+!config.example.lua

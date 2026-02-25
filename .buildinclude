@@ -1,0 +1,5 @@
+fxmanifest.lua
+config.example.lua
+shared/
+dist/
+stream/

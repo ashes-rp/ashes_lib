@@ -1,0 +1,37 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        if: ${{ hashFiles('nui/package.json') != '' }}
+        with:
+          node-version: '20'
+
+      - name: Build NUI
+        if: ${{ hashFiles('nui/package.json') != '' }}
+        run: cd nui && npm ci && npm run build
+
+      - name: Package release artifact
+        run: |
+          RESOURCE_NAME=$(basename "$GITHUB_REPOSITORY")
+          VERSION="${GITHUB_REF_NAME}"
+          ARTIFACT="${RESOURCE_NAME}-${VERSION}.tar.gz"
+
+          tar -czf "$ARTIFACT" \
+            $(cat .buildinclude | grep -v '^#' | grep -v '^$' | tr '\n' ' ')
+
+          echo "ARTIFACT=$ARTIFACT" >> "$GITHUB_ENV"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.ARTIFACT }}
